@@ -53,6 +53,7 @@ collapses the post. Everything runs in your browser.</p>
   <li><a href="${REPO_URL}">Source and install instructions on GitHub</a></li>
   <li><a href="${REPO_URL}/releases/latest">Latest release</a></li>
   <li><a href="privacy/">Privacy policy</a></li>
-</ul>`,
+</ul>
+<p>Author: <a href="https://danieluusitalo.com">Daniel Uusitalo</a></p>`,
 );
 writeFileSync(join(OUT, 'index.html'), indexHtml);

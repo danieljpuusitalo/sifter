@@ -168,3 +168,5 @@ longer-term architecture.
 ## Changelog and licence
 
 Changes are in [CHANGELOG.md](CHANGELOG.md). MIT licence, see [LICENSE](LICENSE).
+
+Author: [Daniel Uusitalo](https://danieluusitalo.com)

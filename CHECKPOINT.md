@@ -8,17 +8,20 @@
 **Start here (end of session, 2026-12-25).**
 1. 1.3.2 carries the X fix. It is released on GitHub and was uploaded to the store by hand; the store API reported it `PENDING_REVIEW` on 2026-12-25. Until it is approved, store users still have 1.3.1, which hides almost nothing on the new X. The next release can't be submitted while that review is pending.
 2. After the release, check that the daily canary passes X on the released zip.
-3. Phase 2 (canary evidence, then draft-PR adapter repair) is the entry just below. After it: 1.4.0 hardening with muted words on X. Read `~/.claude/ops/CHECKPOINT.md` before touching the maintenance layer.
+3. Phase 2 (canary evidence, then draft-PR adapter repair) is done and switched on; it is the entry just below. **Next is Phase 3: 1.4.0 hardening with muted words on X**, not started (plan: `~/.claude/plans/pure-munching-karp.md`). Read `~/.claude/ops/CHECKPOINT.md` before touching the maintenance layer.
 4. `pnpm release` refuses while `scripts/promo-video/` and `docs/store/sifter-promo-1080p60.mp4` are untracked in the main folder. Run it from a clean clone, or commit or ignore them.
 
-**The canary keeps evidence, 2026-12-25 (`feat/canary-evidence`, Phase 2, repo half).** A break now leaves something to write a fix from.
+**The canary keeps evidence, 2026-12-25 (Phase 2, repo half, merged as #65).** A break now leaves something to write a fix from.
 - **Skeleton:** a FAIL saves the page's structure to `fixtures/private/canary/<site>.<time>.html` (gitignored, newest 10 per site). Everyone's text, names, links, ids and numbers are masked before anything reaches the disk; tags, attribute names, class names and known structure words stay (`bench/skeleton.ts`, an allow list). For a missed ad it also keeps up to 3 of the missed posts, since the feed may unmount them.
 - **False hides:** each post hidden as sponsored is checked for an ad label or a known ad marker, from a list kept apart from the adapters' own rules. None found gives WARN "possible false hide". It is a prompt to look, not proof. Live on 2026-12-25: 20 hides checked on X, LinkedIn and Reddit, 0 unexplained.
 - **Flaky:** `--retry-of <result file>` marks a site that failed and then passed as `flaky`, so an intermittent miss (Reddit) is on record instead of erased by the retry.
 - **Harness:** the test tab is brought to the front after loading, and the `options.html is interrupted by another navigation` crash is retried. That crash was never reproduced, so the retry is untested live.
 - **Live proof:** v1.3.1 on X fails "no posts matched" and saves a skeleton; the current build passes X, LinkedIn and Reddit.
 - **A trap in the masking:** the first version let a handle through (`/PageIndex`, made of structure words), and the fix for that masked X's `-time` ids, which the X rule needs. Both have tests. A new masking rule needs a check in both directions.
-- **The repair half** (a worker that opens a draft PR) lives in `~/.claude/ops/maint/`; its state is in `~/.claude/ops/CHECKPOINT.md`.
+- **The repair half is ON since 2026-12-25.** It lives in `~/.claude/ops/maint/`; its state, proof and off switch are in `~/.claude/ops/CHECKPOINT.md`. It acts only when a site matches **no posts at all** on two tested days running, and ends in a draft PR. Missed ads, possible false hides and flaky sites are flagged, not repaired.
+- **Reviewing a repair PR:** check that the rule does not depend on an English ad word. In the replay of the X break the worker's rule did, where #62's marker needs no word. Also check reposts and pinned posts live.
+- **Not proven:** the push and draft-PR step (the replay stops before it), and a repair on any site but X.
+- **Limits:** the canary and the repair run on Daniel's laptop, so nothing is checked while it is off. Threads has given only INFO (inconclusive) in its last six daily runs, so a break there could go unseen; not investigated.
 
 **X rebuilt its web app; Sifter hid nothing there from 25 Nov, 2026-12-25 (`fix/x-new-ui`).** The daily canary flagged it (53 X fails since 15 Nov) and nobody acted. The adapter now matches both versions. Merged as #62.
 - **The new marker:** the header link `a[id$="-social"]` on a post with no `-time`: 46 of 46 labelled posts, 0 of 164 others, and no word list, so it should hold in any display language. If the post has a time (an ad quoting a post), the link must read as an exact ad word. A repost uses the same suffix on a `div`. The unit is `li[data-index]`, not the card, because the whole card is a click target.

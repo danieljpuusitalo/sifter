@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-25
+
 ### Fixed
 
 - X: promoted posts and "Who to follow" are hidden again for accounts that get

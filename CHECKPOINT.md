@@ -5,7 +5,13 @@
 - **Still open from the roadmap:** Edge Add-ons (Phase 4.8), and Phase 5: Public visibility, launch channels, the adapter-breakage loop.
 - **Open PRs (2026-11-15):** only #42 `store/screenshots`. It predates the merges below and conflicts with them in this file, so it needs a rebase; merging it is a visual call for Daniel. #45 `docs/store-description` and #46 `docs/store-live` were merged 2026-11-15.
 
-**X rebuilt its web app; Sifter hid nothing there from 25 Nov, 2026-12-25 (`fix/x-new-ui`).** The daily canary flagged it (53 X fails since 15 Nov) and nobody acted. The adapter now matches both versions; release as 1.3.2 once merged.
+**Start here (end of session, 2026-12-25).**
+1. The 1.3.2 release PR carries the X fix. Merging it publishes the GitHub Release; Daniel then uploads the zip to the store by hand. Until that upload is approved, store users still have 1.3.1, which hides almost nothing on the new X.
+2. After the release, check that the daily canary passes X on the released zip.
+3. Next work is Phase 2 (canary evidence capture, then draft-PR adapter repair), then 1.4.0 hardening with muted words on X. Read `~/.claude/ops/CHECKPOINT.md` before touching the maintenance layer.
+4. `pnpm release` refuses while `scripts/promo-video/` and `docs/store/sifter-promo-1080p60.mp4` are untracked in the main folder. Run it from a clean clone, or commit or ignore them.
+
+**X rebuilt its web app; Sifter hid nothing there from 25 Nov, 2026-12-25 (`fix/x-new-ui`).** The daily canary flagged it (53 X fails since 15 Nov) and nobody acted. The adapter now matches both versions. Merged as #62.
 - **The new marker:** the header link `a[id$="-social"]` on a post with no `-time`: 46 of 46 labelled posts, 0 of 164 others, and no word list, so it should hold in any display language. If the post has a time (an ad quoting a post), the link must read as an exact ad word. A repost uses the same suffix on a `div`. The unit is `li[data-index]`, not the card, because the whole card is a click target.
 - **Gate:** verify 562 passed, 6 skipped, eval tp=77 fp=0 fn=0; e2e 50 passed, 1 skipped; permissions unchanged; X canary PASS. No scanner change, so no bench.
 - **Live, checked against the posts X's own responses mark as promoted (4 runs on, 4 off):** every promoted post that rendered carried the label, nothing else was hidden. Show on a live ad: 3 of 3 reopened at full height, no gap, still on the feed.

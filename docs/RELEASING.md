@@ -98,5 +98,6 @@ reading its changelog, never to "latest".
 
 The issue form ("A site broke") asks for the site, whether an ad got through or a real
 post was hidden, and the Sifter version. Reproduce with `pnpm canary --sites <site>`,
+which saves a masked skeleton of the page when it fails (`fixtures/private/canary/`),
 then fix the adapter in `src/adapters/<site>.json` (usually one selector) with a fixture
 and a test, as `CLAUDE.md` describes. Ship it as a patch.

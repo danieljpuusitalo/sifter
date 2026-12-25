@@ -144,13 +144,21 @@ describe('detectMarker, structural and link markers', () => {
   });
   it('the rebuilt X app: only the header label link marks an ad', () => {
     const x = adapterFor('x.com') as Adapter;
+    const time = '<a id="r1-time" href="/ad/status/1">2h</a>';
     const row = (social: string, body = 'Hello') =>
       `<li data-index="1"><div role="article"><article>${social}<div id="r1-author"><a href="/ad"><div>Ad</div></a></div><span id="r1-text"><span>${body}</span></span><a href="https://a.example/">Ad</a></article></div></li>`;
     const hit = (html: string) => detectMarker(unit(html), x, 'https://x.com/')?.kind ?? null;
-    expect(hit(row('<a id="r1-social" href="/acme">Ad</a>'))).toBe('label'); // positive control
+    // The label link on a post with no time is an ad in any language, listed word or not.
+    expect(hit(row('<a id="r1-social" href="/acme">Ad</a>'))).toBe('structural');
+    expect(hit(row('<a id="r1-social" href="/acme">Publicité</a>'))).toBe('structural');
+    expect(hit(row('<a id="r1-social" href="/acme">広告</a>'))).toBe('structural');
+    // With a time in the post (an ad quoting another post), the word decides.
+    expect(hit(row('<a id="r1-social" href="/acme">Ad</a>' + time))).toBe('label');
+    expect(hit(row('<a id="r1-social" href="/ad">Ad reposted</a>' + time))).toBeNull();
+    // Neither half is enough alone.
     expect(hit(row('', 'Promoted'))).toBeNull();
+    expect(hit(row(time, 'Promoted'))).toBeNull();
     expect(hit(row('<div id="r1-social"><a href="/ad">Ad</a> reposted</div>'))).toBeNull();
-    expect(hit(row('<a id="r1-social" href="/ad">Ad reposted</a>'))).toBeNull();
   });
   it('ignores a non-marker aria-label', () =>
     expect(detectMarker(unit('<div><span aria-label="Why this ad?"></span>text</div>'), null, 'https://x.example/')).toBeNull());

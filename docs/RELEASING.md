@@ -62,36 +62,29 @@ makes it skip the release.
 
 ## One-time setup: let the workflow submit to the store
 
-Until this is done, the store job does nothing except leave a note on the run. Upload the
+Done on 2026-12-25, in the Google Cloud project `sifter-publish`, under the Google account
+that owns the developer dashboard. Repeat steps 3 to 5 if the store job fails on its credentials
+(the token was revoked, or went unused for six months). Repeat it all only for a new project.
+Without the secrets the store job leaves a note on the run and submits nothing: upload the
 zip from the GitHub Release by hand on the dashboard's Package tab instead.
-
-The first submission is always by hand, because it creates the store item and its ID.
-After that:
 
 1. **Google Cloud project.** At console.cloud.google.com create a project (e.g. "sifter
    publish"), then enable the **Chrome Web Store API** for it.
-2. **OAuth consent screen:** External, app name "sifter publish", your email. Then
-   **Publish app** so its status reads **In production**. In "Testing", Google expires the
-   refresh token after 7 days and the store job starts failing a week later.
-3. **OAuth client:** Credentials, Create credentials, OAuth client ID, type **Desktop
-   app**. Note the client ID and secret.
-4. **Refresh token:** on this machine run `npx chrome-webstore-upload-keys` and follow
-   it with the client ID and secret. Sign in with the account that owns the developer
-   dashboard. It prints a refresh token.
-5. **IDs:** the extension ID is on the item's page in the dashboard (32 letters). The
-   publisher ID is under Account in the dashboard.
-6. **GitHub secrets.** In the repo, Settings, Secrets and variables, Actions, add:
-
-   | Secret | Value |
-   |---|---|
-   | `CWS_CLIENT_ID` | from step 3 |
-   | `CWS_CLIENT_SECRET` | from step 3 |
-   | `CWS_REFRESH_TOKEN` | from step 4 |
-   | `CWS_PUBLISHER_ID` | from step 5 |
-   | `CWS_EXTENSION_ID` | from step 5 |
-
-   Or from a terminal: `gh secret set CWS_CLIENT_ID` (it prompts for the value; never
-   paste a secret into a command line or a chat).
+2. **OAuth consent screen:** External, app name "sifter publish", your email. On the
+   Branding page add the home page, the privacy policy and their domain
+   (`danieljpuusitalo.github.io`), or the next button stays disabled. Then **Publish app**
+   on the Audience page, so its status reads **In production**. In "Testing", Google expires
+   the refresh token after 7 days and the store job starts failing a week later.
+3. **OAuth client:** Clients, Create client, type **Desktop app**. In the dialog press
+   **Download JSON**. The secret is shown only then; if you missed it, create a new client.
+4. **Token and GitHub secrets:** run `node scripts/cws-auth.mjs` (needs `gh` signed in). It
+   picks up the JSON from Downloads and opens Google's consent page. Sign in with the
+   account that owns the developer dashboard; the "unverified app" warning is expected. It
+   checks that the token can read Sifter's store item, then sets the five secrets
+   (`CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`,
+   `CWS_EXTENSION_ID`) without printing them. It also prints which version is published and
+   which is in review.
+5. **Delete the JSON** from Downloads: it holds the client secret.
 
 To test it without a release, run the Release workflow from the Actions tab
 (`workflow_dispatch`); it skips when the current version is already tagged, so it only

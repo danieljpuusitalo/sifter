@@ -1,12 +1,12 @@
 # Sifter checkpoint
 
 **Live on the Chrome Web Store, 2026-10-19:** <https://chromewebstore.google.com/detail/sifter/bjmipjakmbcipmioiiboacddkjmbjfck>. The listing page reports version 1.3.1. It is Public (Daniel, 2026-12-25), with about 15 users. The README's Install section now leads with the store link. Entries below that say "not in the store yet" predate this.
-- **Releases don't reach the store by themselves yet.** No `CWS_*` secrets exist (`gh secret list` is empty), so `release.yml` publishes the GitHub Release and skips the submit step. Until Daniel does the one-time CWS API setup in `docs/RELEASING.md`, every release has to be uploaded to the dashboard by hand.
+- **Releases submit themselves to the store from the next one on (set up 2026-12-25).** All five `CWS_*` secrets exist, and the new token read Sifter's store item. Not proven until a release's `store` job goes green. To renew the credentials: `node scripts/cws-auth.mjs` (`docs/RELEASING.md`). They belong to the Google Cloud project `sifter-publish`.
 - **Still open from the roadmap:** Edge Add-ons (Phase 4.8), and Phase 5: Public visibility, launch channels, the adapter-breakage loop.
 - **Open PRs (2026-11-15):** only #42 `store/screenshots`. It predates the merges below and conflicts with them in this file, so it needs a rebase; merging it is a visual call for Daniel. #45 `docs/store-description` and #46 `docs/store-live` were merged 2026-11-15.
 
 **Start here (end of session, 2026-12-25).**
-1. The 1.3.2 release PR carries the X fix. Merging it publishes the GitHub Release; Daniel then uploads the zip to the store by hand. Until that upload is approved, store users still have 1.3.1, which hides almost nothing on the new X.
+1. 1.3.2 carries the X fix. It is released on GitHub and was uploaded to the store by hand; the store API reported it `PENDING_REVIEW` on 2026-12-25. Until it is approved, store users still have 1.3.1, which hides almost nothing on the new X. The next release can't be submitted while that review is pending.
 2. After the release, check that the daily canary passes X on the released zip.
 3. Next work is Phase 2 (canary evidence capture, then draft-PR adapter repair), then 1.4.0 hardening with muted words on X. Read `~/.claude/ops/CHECKPOINT.md` before touching the maintenance layer.
 4. `pnpm release` refuses while `scripts/promo-video/` and `docs/store/sifter-promo-1080p60.mp4` are untracked in the main folder. Run it from a clean clone, or commit or ignore them.
@@ -450,7 +450,7 @@ patch`, then merge (`docs/RELEASING.md`).
 - **Options page footer**: "Sifter <version> · Report a site that broke". It links the new issue
   form `.github/ISSUE_TEMPLATE/site-broke.yml`, which asks for no private content. It ships in
   the next release.
-- **Daniel, once, after the first manual store submission**: the CWS API setup in
+- **Done 2026-12-25** (was: Daniel, once, after the first manual submission): the CWS API setup in
   `docs/RELEASING.md` (5 GitHub secrets; the OAuth consent screen must be "In production" or
   the token dies in 7 days).
 

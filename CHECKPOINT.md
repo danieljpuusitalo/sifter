@@ -1,9 +1,30 @@
 # Sifter checkpoint
 
-**Live on the Chrome Web Store, 2026-10-19:** <https://chromewebstore.google.com/detail/sifter/bjmipjakmbcipmioiiboacddkjmbjfck>. The listing page reports version 1.3.1. It was submitted as Unlisted; whether it has since been flipped to Public isn't recorded here. The README's Install section now leads with the store link. Entries below that say "not in the store yet" predate this.
+**Live on the Chrome Web Store, 2026-10-19:** <https://chromewebstore.google.com/detail/sifter/bjmipjakmbcipmioiiboacddkjmbjfck>. The listing page reports version 1.3.1. It is Public (Daniel, 2026-12-25), with about 15 users. The README's Install section now leads with the store link. Entries below that say "not in the store yet" predate this.
 - **Releases don't reach the store by themselves yet.** No `CWS_*` secrets exist (`gh secret list` is empty), so `release.yml` publishes the GitHub Release and skips the submit step. Until Daniel does the one-time CWS API setup in `docs/RELEASING.md`, every release has to be uploaded to the dashboard by hand.
 - **Still open from the roadmap:** Edge Add-ons (Phase 4.8), and Phase 5: Public visibility, launch channels, the adapter-breakage loop.
 - **Open PRs (2026-11-15):** only #42 `store/screenshots`. It predates the merges below and conflicts with them in this file, so it needs a rebase; merging it is a visual call for Daniel. #45 `docs/store-description` and #46 `docs/store-live` were merged 2026-11-15.
+
+**X rebuilt its web app; Sifter hid nothing there from 25 Nov, 2026-12-25 (`fix/x-new-ui`).** The daily canary flagged it (53 X fails since 15 Nov) and nobody acted. The adapter now matches both versions; release as 1.3.2 once merged.
+- **The new marker:** the header link `a[id$="-social"]` on a post with no `-time`: 46 of 46 labelled posts, 0 of 164 others, and no word list, so it should hold in any display language. If the post has a time (an ad quoting a post), the link must read as an exact ad word. A repost uses the same suffix on a `div`. The unit is `li[data-index]`, not the card, because the whole card is a click target.
+- **Gate:** verify 562 passed, 6 skipped, eval tp=77 fp=0 fn=0; e2e 50 passed, 1 skipped; permissions unchanged; X canary PASS. No scanner change, so no bench.
+- **Live, checked against the posts X's own responses mark as promoted (4 runs on, 4 off):** every promoted post that rendered carried the label, nothing else was hidden. Show on a live ad: 3 of 3 reopened at full height, no gap, still on the feed.
+- **With Sifter on, X stops rendering most ads after the first two, and that is X reacting to the collapse.** A stub with no Sifter code that swaps an ad for a 44 px bar does the same (22 of 42 ads never rendered); the bar alone does not (0 of 23), nor did hiding the card with no bar. With Sifter, 32 of 36 never rendered, against 0 of 32 without. **Real posts are not lost:** 7 of 143 never rendered with Sifter on, 9 of 104 with it off (fast scrolling). Rows that appear empty and vanish show up only with Sifter on, never at an index that later held an ad. **So a low ad count on X is not a miss**, and the canary can only ever see a couple of ads there.
+- **An ad already on screen at load is blurred in place with a pill, not collapsed** (by design, nothing jumps). A checker that only looks for `.sifter-hidden` misreads it as a miss.
+- **Harness trap:** a fresh install opens the options page, which can cover the test tab. The feed then runs at 1 fps and looks like Sifter froze it. Call `page.bringToFront()` after loading. Check whether `bench/canary.ts` needs this too (Phase 2).
+- **Unproven:** a non-English display live (the marker needs no word, but only English has been seen), the Following tab, and the old X live (fixture only). X answered with some 429s after about 45 loads in a day, so space live runs out.
+- **Reddit's intermittent misses (11 fails) are not diagnosed.** That waits for the Phase 2 evidence capture.
+- **Plan and order:** X fix, then canary evidence and draft-PR repair, hardening (1.4.0), modest growth, on-device plain-English filter prototype (1.5.0 only if it passes its gate).
+
+**Next step, X feed filters (Daniel asked 2026-12-25; investigated, nothing built).** Not in 1.3.2: the X ad fix ships first. Evidence is one capture of 210 units on the rebuilt X (46 ads, 164 organic; English, For you tab only).
+1. **Muted words on X, target 1.4.0.** Offline, the committed adapter's extraction and the real matcher hit a word in 207 of 207 units with text, and a nonsense control word hit 0. Needs tests on both X fixtures, a live check, and a mention in the UI. Probably no engine change.
+2. **Rail switches, after 1.4.0:** Who to follow, trends and news, Premium. Use `blocks[]` with rule ids; Premium (`/i/premium_sign_up`) and trends (`/i/trending/`) have structural links.
+3. **Quotes, off by default:** `[data-slot="embedded-tweet-frame"]`, 24 organic units.
+4. **Reposts, off by default:** `div[id$="-social"]`, only 2 examples. Collect more first, and check whether that div carries other meanings (pinned).
+- **Blocks 3 and 4:** settings store only the rules switched off, so a new rule starts on for anyone with Suggested enabled. They need a default-off flag in the schema, settings and popup first.
+- **Not possible:** "recommended / not followed" per post. The markup carries no follow state, and menus, network data and app state are off the table. Auto-switching to the Following tab is not planned: Sifter never clicks for the user.
+- **Skipped:** replies (none in the capture), verified (161 of 164 organic units), videos (may mount late, so posts would vanish while being read).
+- **Unchecked:** old-X selectors for 2 to 4, the Following tab, a non-English UI.
 
 **The adapter-breakage loop, first half, 2026-11-15 (`ops/scheduled-canary`).** `pnpm canary` now also runs daily without anyone starting it.
 - **What runs:** Task Scheduler `SifterCanary`, 13:15, runs `~/.claude/ops/maint/sift-canary.ps1`. It downloads the zip from the latest GitHub release (cached per tag), so it tests what the store serves and not the working tree, and runs `bench/canary.ts --ext <that> --offscreen` on `.dev-profile-edge`. A FAIL gets one retry of the failing sites. It skips itself while the dev-profile window is open.

@@ -86,6 +86,33 @@ test('hides sponsored units and leaves organic ones on every launch site', async
   }
 });
 
+// X serves two web apps at one URL, so the rebuilt one can't sit in FIXTURES (one file per host).
+test('the rebuilt X app: hides promoted posts, and using the bar never opens the post', async ({ context, page }) => {
+  const file = 'x-home-new.html';
+  await context.route('https://x.com/**', (route) =>
+    route.request().resourceType() === 'document'
+      ? route.fulfill({ contentType: 'text/html', body: readFileSync(join('fixtures', 'public', file), 'utf8') })
+      : route.abort(),
+  );
+  await page.goto(`https://x.com${fixturePath(file)}`);
+  const hidden = () => page.evaluate(() => Array.from(document.querySelectorAll('.sifter-hidden')).map((el) => el.getAttribute('data-index')));
+  await expect.poll(hidden, { timeout: 5000 }).toEqual(['1', '5']);
+
+  // The whole card opens the post on X. The bar sits outside it, so neither the bar nor its buttons may reach it.
+  await page.evaluate(() => {
+    for (const card of document.querySelectorAll('[role="article"]'))
+      for (const type of ['click', 'keydown']) card.addEventListener(type, () => document.body.setAttribute('data-opened', type));
+  });
+  const bar = page.locator('li[data-index="1"] > [data-sifter-placeholder]');
+  await bar.click({ position: { x: 4, y: 4 } });
+  await bar.locator('[data-act="show"]').press('Enter');
+  await expect.poll(hidden).toEqual(['5']);
+  await expect(page.locator('body')).not.toHaveAttribute('data-opened');
+  // Positive control: the listener does fire for the card itself.
+  await page.locator('li[data-index="0"] [role="article"]').click();
+  await expect(page.locator('body')).toHaveAttribute('data-opened', 'click');
+});
+
 test('the placeholder is styled by its shared constructed sheet', async ({ page }) => {
   await page.goto('https://www.linkedin.com/');
   // Decisions land in idle slices; wait for the page to converge on all 3 sponsored units.

@@ -15,7 +15,9 @@ import { type RawAdapter, withDefaults } from './defaults';
 export { withDefaults } from './defaults';
 export type { RawAdapter } from './defaults';
 
-export const RAW_ADAPTERS: RawAdapter[] = [linkedin, reddit, google, x, instagram, facebook, threads];
+// A cast, not an annotation: TypeScript reads a JSON string as `string`, never as the
+// schema's 'sponsored' | 'suggested'. The adapters test parses every file for real.
+export const RAW_ADAPTERS = [linkedin, reddit, google, x, instagram, facebook, threads] as RawAdapter[];
 export const ADAPTERS: Adapter[] = RAW_ADAPTERS.map(withDefaults);
 
 function hostMatches(hostname: string, host: string): boolean {

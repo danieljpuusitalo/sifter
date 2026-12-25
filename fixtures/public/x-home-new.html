@@ -1,0 +1,155 @@
+<!doctype html>
+<!--
+  Synthetic X home timeline, rebuilt web app. Structure mirrors the live DOM checked on
+  2026-12-25: a virtualised list of li[data-index] rows, each holding one clickable
+  div[role=article] with the post in an inner article; no data-testid on posts. The
+  header parts have ids "<post>-author", "-time", "-text"; a promoted post has no time
+  and carries its label as a link with id "<post>-social". A repost uses the same id
+  suffix on a div. All names and text are invented.
+  data-gold marks the expected outcome on each unit root.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="sifter-host" content="x.com" />
+    <meta name="sifter-path" content="/home" />
+    <title>Home / X, rebuilt (fixture)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #000; color: #e7e9ea; margin: 0; display: flex; gap: 24px; justify-content: center; }
+      main { width: 600px; }
+      ul { list-style: none; margin: 0; padding: 0; }
+      li { border-bottom: 1px solid #2f3336; }
+      article { padding: 12px 16px; }
+      aside { width: 350px; }
+      aside section { border: 1px solid #2f3336; border-radius: 16px; padding: 12px; margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <div data-app-frame="">
+      <main>
+        <section aria-labelledby="_r_5_">
+          <h2 id="_r_5_">Your Home Timeline</h2>
+          <div>
+            <ul>
+              <li data-index="0" data-gold="none">
+                <div id="_r_10_" role="article" tabindex="0" data-navigation-stop="" data-href="/aino_v/status/1" aria-labelledby="_r_11_-social _r_11_-author _r_11_-time _r_11_-text">
+                  <a href="/aino_v/status/1" tabindex="-1"></a>
+                  <article role="none">
+                    <div>
+                      <div id="_r_11_-author"><a href="/aino_v"><div dir="auto">Aino Virtanen</div></a><a href="/aino_v"><span dir="ltr">@aino_v</span></a></div>
+                      <span><a id="_r_11_-time" href="/aino_v/status/1">2h</a></span>
+                      <div><button aria-label="More" data-slot="xds-menu-trigger"></button></div>
+                    </div>
+                    <div dir="auto" lang="en"><span id="_r_11_-text"><span>Finally got the sourdough starter to behave. Three weeks of feeding it like a pet.</span></span></div>
+                    <div role="group" id="_r_11_-counts"><div data-engagement-action="reply">12</div><div data-engagement-action="like">48</div></div>
+                  </article>
+                </div>
+              </li>
+              <li data-index="1" data-gold="sponsored">
+                <div id="_r_20_" role="article" tabindex="0" data-navigation-stop="" data-href="/northwindcloud/status/2" aria-labelledby="_r_21_-social _r_21_-author _r_21_-time _r_21_-text">
+                  <a href="/northwindcloud/status/2" tabindex="-1"></a>
+                  <article role="none">
+                    <div>
+                      <div id="_r_21_-author"><a href="/northwindcloud"><div dir="auto">Northwind Cloud</div></a><a href="/northwindcloud"><span dir="ltr">@northwindcloud</span></a></div>
+                      <div><a id="_r_21_-social" href="/northwindcloud">Ad</a><button aria-label="More" data-slot="xds-menu-trigger"></button></div>
+                    </div>
+                    <div dir="auto" lang="en"><span id="_r_21_-text"><span>Cut your infrastructure bill in half with autoscaling that actually scales down.</span></span></div>
+                    <div id="_r_21_-attachments"><a href="https://northwind.example/trial" target="_blank" rel="noopener noreferrer">northwind.example</a></div>
+                    <div role="group" id="_r_21_-counts"><div data-engagement-action="like">3</div></div>
+                  </article>
+                </div>
+              </li>
+              <!-- Organic post whose author name, text and link are bare ad words: must not hide. -->
+              <li data-index="2" data-gold="none">
+                <div id="_r_30_" role="article" tabindex="0" data-navigation-stop="" data-href="/ad/status/3" aria-labelledby="_r_31_-social _r_31_-author _r_31_-time _r_31_-text">
+                  <a href="/ad/status/3" tabindex="-1"></a>
+                  <article role="none">
+                    <div>
+                      <div id="_r_31_-author"><a href="/ad"><div dir="auto">Ad</div></a><a href="/ad"><span dir="ltr">@ad</span></a></div>
+                      <span><a id="_r_31_-time" href="/ad/status/3">1d</a></span>
+                    </div>
+                    <div dir="auto" lang="en"><span id="_r_31_-text"><span>Promoted</span></span></div>
+                    <div id="_r_31_-attachments"><a href="https://signs.example/"><img alt="Ad" src="data:," /></a><a href="https://signs.example/">Ad</a></div>
+                  </article>
+                </div>
+              </li>
+              <!-- A repost: the "-social" id is a div with the reposter's name. An account
+                   called "Ad" makes the line start with the label word. Must not hide. -->
+              <li data-index="3" data-gold="none">
+                <div id="_r_40_" role="article" tabindex="0" data-navigation-stop="" data-href="/jonas_b/status/4" aria-labelledby="_r_41_-social _r_41_-author _r_41_-time _r_41_-text">
+                  <a href="/jonas_b/status/4" tabindex="-1"></a>
+                  <article role="none">
+                    <div id="_r_41_-social"><a href="/ad"><span>Ad</span></a> reposted</div>
+                    <div>
+                      <div id="_r_41_-author"><a href="/jonas_b"><div dir="auto">Jonas Berg</div></a><a href="/jonas_b"><span dir="ltr">@jonas_b</span></a></div>
+                      <span><a id="_r_41_-time" href="/jonas_b/status/4">5h</a></span>
+                    </div>
+                    <div dir="auto" lang="en"><span id="_r_41_-text"><span>Timelapse of the bridge going up, start to finish.</span></span></div>
+                  </article>
+                </div>
+              </li>
+              <!-- Organic post quoting another post whose whole text is "Ad": must not hide. -->
+              <li data-index="4" data-gold="none">
+                <div id="_r_50_" role="article" tabindex="0" data-navigation-stop="" data-href="/petra_h/status/5" aria-labelledby="_r_51_-social _r_51_-author _r_51_-time _r_51_-text">
+                  <a href="/petra_h/status/5" tabindex="-1"></a>
+                  <article role="none">
+                    <div>
+                      <div id="_r_51_-author"><a href="/petra_h"><div dir="auto">Petra Holm</div></a><a href="/petra_h"><span dir="ltr">@petra_h</span></a></div>
+                      <span><a id="_r_51_-time" href="/petra_h/status/5">3h</a></span>
+                    </div>
+                    <div dir="auto" lang="en"><span id="_r_51_-text"><span>Shortest post I have ever seen.</span></span></div>
+                    <div id="_r_51_-attachments">
+                      <div data-slot="embedded-tweet-frame" role="link" data-href="/northwindcloud/status/6">
+                        <div id="_r_52_-author"><div dir="auto">Northwind Cloud</div><span dir="ltr">@northwindcloud</span></div>
+                        <div dir="auto" lang="en"><span id="_r_52_-text"><span>Ad</span></span></div>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </li>
+              <li data-index="5" data-gold="sponsored">
+                <div id="_r_60_" role="article" tabindex="0" data-navigation-stop="" data-href="/fjordshoes/status/7" aria-labelledby="_r_61_-social _r_61_-author _r_61_-time _r_61_-text">
+                  <a href="/fjordshoes/status/7" tabindex="-1"></a>
+                  <article role="none">
+                    <div>
+                      <div id="_r_61_-author"><a href="/fjordshoes"><div dir="auto">Fjord Shoes</div></a><a href="/fjordshoes"><span dir="ltr">@fjordshoes</span></a></div>
+                      <div><a id="_r_61_-social" href="/fjordshoes">Ad</a><button aria-label="More" data-slot="xds-menu-trigger"></button></div>
+                    </div>
+                    <div dir="auto" lang="en"><span id="_r_61_-text"><span>Waterproof trail runners, now 30% off for the season.</span></span></div>
+                  </article>
+                </div>
+              </li>
+              <li data-index="6" data-gold="none">
+                <div id="_r_70_" role="article" tabindex="0" data-navigation-stop="" data-href="/lena_k/status/8" aria-labelledby="_r_71_-social _r_71_-author _r_71_-time _r_71_-text">
+                  <a href="/lena_k/status/8" tabindex="-1"></a>
+                  <article role="none">
+                    <div>
+                      <div id="_r_71_-author"><a href="/lena_k"><div dir="auto">Lena Kask</div></a><a href="/lena_k"><span dir="ltr">@lena_k</span></a></div>
+                      <span><a id="_r_71_-time" href="/lena_k/status/8">8h</a></span>
+                    </div>
+                    <div dir="auto" lang="en"><span id="_r_71_-text"><span>Reminder that the library has a seed exchange now. Tomatoes went fast.</span></span></div>
+                  </article>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+      <aside>
+        <div>
+          <section data-gold="none">
+            <div><h2>What’s happening</h2></div>
+            <div><span>Trending in Finland</span><span>Sauna season</span></div>
+          </section>
+          <section data-gold="suggested">
+            <div><h2>Who to follow</h2></div>
+            <div data-who-to-follow="">
+              <div role="link" data-href="/mika_r"><a href="/mika_r"><span>Mika Rantanen</span></a><button aria-label="Follow @mika_r"><span>Follow</span></button></div>
+              <div role="link" data-href="/sofia_l"><a href="/sofia_l"><span>Sofia Lind</span></a><button aria-label="Follow @sofia_l"><span>Follow</span></button></div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>

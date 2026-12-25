@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- X: promoted posts and "Who to follow" are hidden again for accounts that get
+  X's rebuilt website. The previous version still works too.
+- On sites you add yourself, items are measured by their real text length, so
+  short items are no longer picked up because of the page's indentation.
+
 ## [1.3.1] - 2026-10-18
 
 ### Changed

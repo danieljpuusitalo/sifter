@@ -21,7 +21,8 @@ const SINGLE_SIGNAL_ADAPTERS: Record<string, string> = {
   linkedin: "single signal: 'Promoted' is plain label text only (verified 2026-09-24); no structural ad marker exists on this site.",
   reddit: 'single signal: shreddit-ad-post is the only sponsored marker seen; the browser tool is blocked on reddit.com so a second one has not been found.',
   google: 'structural-only by design: ad containers carry no Sponsored label text in the DOM, detection is the #tads/#atvcap/plap_ selector family.',
-  x: "single signal: only the placementTracking wrapper marks a promoted tweet; X's own visible 'Ad' text is deliberately not read as a label (verified note).",
+  // x counts two, but one per version of the site: placementTracking on the old web app, the
+  // header's label link on the rebuilt one. Neither backs the other up on the same page.
   instagram: 'single signal: only the facebook.com/ads/ig_redirect link marks a sponsored article; no stable Sponsored label element exists.',
 };
 

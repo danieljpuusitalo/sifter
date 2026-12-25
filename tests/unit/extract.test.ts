@@ -142,6 +142,16 @@ describe('detectMarker, structural and link markers', () => {
     // positive control: the same markup on a generic opt-in site is a hit
     expect(detectMarker(unit(tweet), null, 'https://x.example/')?.kind).toBe('aria');
   });
+  it('the rebuilt X app: only the header label link marks an ad', () => {
+    const x = adapterFor('x.com') as Adapter;
+    const row = (social: string, body = 'Hello') =>
+      `<li data-index="1"><div role="article"><article>${social}<div id="r1-author"><a href="/ad"><div>Ad</div></a></div><span id="r1-text"><span>${body}</span></span><a href="https://a.example/">Ad</a></article></div></li>`;
+    const hit = (html: string) => detectMarker(unit(html), x, 'https://x.com/')?.kind ?? null;
+    expect(hit(row('<a id="r1-social" href="/acme">Ad</a>'))).toBe('label'); // positive control
+    expect(hit(row('', 'Promoted'))).toBeNull();
+    expect(hit(row('<div id="r1-social"><a href="/ad">Ad</a> reposted</div>'))).toBeNull();
+    expect(hit(row('<a id="r1-social" href="/ad">Ad reposted</a>'))).toBeNull();
+  });
   it('ignores a non-marker aria-label', () =>
     expect(detectMarker(unit('<div><span aria-label="Why this ad?"></span>text</div>'), null, 'https://x.example/')).toBeNull());
   it('finds a standalone label on a generic site', () =>

@@ -29,6 +29,7 @@ const SITES: SiteFixture[] = [
   { id: 'facebook', fixture: 'facebook-feed.html', host: 'www.facebook.com' },
   { id: 'instagram', fixture: 'instagram-feed.html', host: 'www.instagram.com' },
   { id: 'x', fixture: 'x-home.html', host: 'x.com' },
+  { id: 'x-new', fixture: 'x-home-new.html', host: 'x.com' },
   { id: 'reddit', fixture: 'reddit-home.html', host: 'www.reddit.com' },
   { id: 'threads', fixture: 'threads-feed.html', host: 'www.threads.com' },
   { id: 'google-search', fixture: 'google-search.html', host: 'www.google.com' },
@@ -36,7 +37,7 @@ const SITES: SiteFixture[] = [
 ];
 
 /** Fixtures that carry `data-gold="suggested"` units; the others prove only the sponsored path. */
-const SITES_WITH_SUGGESTED = new Set(['linkedin', 'facebook', 'instagram', 'x']);
+const SITES_WITH_SUGGESTED = new Set(['linkedin', 'facebook', 'instagram', 'x', 'x-new']);
 
 // Includes `<head>` (not just `<body>`): some fixtures use a CSS-hidden decoy
 // (e.g. a `display:none` "Promoted" span) to prove the scanner's visibility-aware

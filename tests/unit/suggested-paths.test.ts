@@ -46,6 +46,12 @@ const SITES: Site[] = [
     feed: ['/home'],
     off: ['/someone', '/someone/status/123', '/explore', '/search', '/home/extra'],
   },
+  {
+    fixture: 'x-home-new',
+    host: 'x.com',
+    feed: ['/home'],
+    off: ['/someone', '/someone/status/123', '/explore', '/search', '/home/extra'],
+  },
 ];
 
 const ON = { sponsored: true, suggested: true, custom: true };

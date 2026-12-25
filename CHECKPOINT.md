@@ -5,6 +5,16 @@
 - **Still open from the roadmap:** Edge Add-ons (Phase 4.8), and Phase 5: Public visibility, launch channels, the adapter-breakage loop.
 - **Open PRs (2026-11-15):** only #42 `store/screenshots`. It predates the merges below and conflicts with them in this file, so it needs a rebase; merging it is a visual call for Daniel. #45 `docs/store-description` and #46 `docs/store-live` were merged 2026-11-15.
 
+**Next step, X feed filters (Daniel asked 2026-12-25; investigated, nothing built).** Not in 1.3.2: the X ad fix ships first. Evidence is one capture of 210 units on the rebuilt X (46 ads, 164 organic; English, For you tab only).
+1. **Muted words on X, target 1.4.0.** Offline, the committed adapter's extraction and the real matcher hit a word in 207 of 207 units with text, and a nonsense control word hit 0. Needs tests on both X fixtures, a live check, and a mention in the UI. Probably no engine change.
+2. **Rail switches, after 1.4.0:** Who to follow, trends and news, Premium. Use `blocks[]` with rule ids; Premium (`/i/premium_sign_up`) and trends (`/i/trending/`) have structural links.
+3. **Quotes, off by default:** `[data-slot="embedded-tweet-frame"]`, 24 organic units.
+4. **Reposts, off by default:** `div[id$="-social"]`, only 2 examples. Collect more first, and check whether that div carries other meanings (pinned).
+- **Blocks 3 and 4:** settings store only the rules switched off, so a new rule starts on for anyone with Suggested enabled. They need a default-off flag in the schema, settings and popup first.
+- **Not possible:** "recommended / not followed" per post. The markup carries no follow state, and menus, network data and app state are off the table. Auto-switching to the Following tab is not planned: Sifter never clicks for the user.
+- **Skipped:** replies (none in the capture), verified (161 of 164 organic units), videos (may mount late, so posts would vanish while being read).
+- **Unchecked:** old-X selectors for 2 to 4, the Following tab, a non-English UI.
+
 **The adapter-breakage loop, first half, 2026-11-15 (`ops/scheduled-canary`).** `pnpm canary` now also runs daily without anyone starting it.
 - **What runs:** Task Scheduler `SifterCanary`, 13:15, runs `~/.claude/ops/maint/sift-canary.ps1`. It downloads the zip from the latest GitHub release (cached per tag), so it tests what the store serves and not the working tree, and runs `bench/canary.ts --ext <that> --offscreen` on `.dev-profile-edge`. A FAIL gets one retry of the failing sites. It skips itself while the dev-profile window is open.
 - **How a break reaches a session:** the maintenance run (07:00, 14:00) reads `bench/results/canary-*.json`, newest row per site. FAIL is a high flag naming the site, a logged-out site is a medium flag, and no completed run for 80 hours is a medium flag. They show at session start for this project. Nothing is sent anywhere.

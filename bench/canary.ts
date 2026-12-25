@@ -1,8 +1,10 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type CDPSession, type Page } from '@playwright/test';
 import type { PageState } from '../src/messages';
+import { checkHides, HIDE_CHECK, judge, markFlaky, type Hides, type Labels, type Row } from './canary-checks';
+import { skeletonize } from './skeleton';
 
 // The live canary: does the build still find and hide ads on the real sites?
 //
@@ -10,6 +12,8 @@ import type { PageState } from '../src/messages';
 //   pnpm canary --sites linkedin,google  some sites
 //   pnpm canary --ext <unzipped dir>     a release build instead of .output/chrome-mv3
 //   pnpm canary --offscreen              window parked off the desktop (the scheduled run)
+//   pnpm canary --sites x --retry-of <result file>   a second look at what failed: a site that
+//                                        passes now is recorded as flaky, not as healthy
 //
 // Run it before writing a release, and whenever a site looks off. Sites change their
 // markup without notice; this is how a selector drift shows up here before it shows up
@@ -18,19 +22,23 @@ import type { PageState } from '../src/messages';
 //   FAIL  logged in, but the adapter matched no posts at all (selector drift), or a
 //         sponsored label reached the screen uncovered (an ad Sifter missed).
 //   WARN  logged out or blocked (Google's /sorry), so nothing was tested; or a miss on
-//         an experimental site (Facebook, Threads), which ships as partial coverage.
+//         an experimental site (Facebook, Threads), which ships as partial coverage; or a
+//         possible false hide: a post hidden as sponsored with no ad label and no ad marker
+//         from a list kept apart from our own rules (canary-checks.ts).
 //   INFO  ran fine but no ad was served this time, so hiding was not exercised.
 //   PASS  ads were served and every one was covered.
 //
-// It cannot see a false hide (a real post hidden); only eyes catch that. Exit 1 on any FAIL.
+// A FAIL saves its evidence: a structure-only skeleton of the page (skeleton.ts), with
+// everyone's text, names, links and ids masked. Exit 1 on any FAIL.
 //
 // Local only: launches native Edge on the logged-in `.dev-profile-edge` (gitignored) as a
 // plain process and attaches over CDP. A Playwright-launched browser gets Google's
 // /sorry page, a plain one does not. Edge ignores --load-extension now, so the build is
 // loaded through CDP (`Extensions.loadUnpacked`, as web-ext does). Refuses to start while
 // that profile is open, and never closes a window it did not open. Read-only on the
-// sites: it loads and scrolls, nothing else. Writes counts and URL paths only, never page
-// text or links, to bench/results/ (gitignored).
+// sites: it loads and scrolls, nothing else. Results are counts and URL paths only, in
+// bench/results/; skeletons go to fixtures/private/canary/. Both are gitignored, and the
+// raw page is never written anywhere.
 
 /** Only inside `control.evaluate`, an extension page where the real `chrome` is in scope. */
 declare const chrome: {
@@ -52,6 +60,11 @@ const PORT = Number(arg('port', '9334'));
 const SECONDS = Number(arg('seconds', '20'));
 /** `--offscreen`: park the window off the desktop, for an unattended (scheduled) run. */
 const OFFSCREEN = process.argv.includes('--offscreen');
+/** `--retry-of`: the result file whose failures this run repeats. */
+const RETRY_OF = arg('retry-of', '');
+const EVIDENCE = 'fixtures/private/canary';
+/** Skeletons kept per site; the older ones are deleted. */
+const KEEP_SKELETONS = 10;
 
 type Site = { url: string; experimental?: boolean };
 const FEEDS: Record<string, Site> = {
@@ -71,19 +84,6 @@ if (unknown.length) {
   console.error(`unknown site ${unknown.join(', ')}; one of ${ALL.join(', ')}`);
   process.exit(2);
 }
-
-type Verdict = 'PASS' | 'INFO' | 'WARN' | 'FAIL';
-type Labels = { total: number; covered: number; onScreenUncovered: number; laterCovered: number; unmounted: number; neverOnScreen: number };
-type Row = {
-  site: string;
-  verdict: Verdict;
-  why: string;
-  path: string;
-  units?: number;
-  sponsored?: number;
-  hiddenNow?: number;
-  labels?: Labels;
-};
 
 /** Everything a sponsored label reads as, on the sites Sifter covers, in English and Dutch. */
 const LABEL = /^(Sponsored|Sponsored products?|Sponsored results?|Ad|Ads|Promoted|Gesponsord|Advertentie)$/;
@@ -136,8 +136,22 @@ async function startEdge(): Promise<ChildProcess> {
 async function loadSifter(context: BrowserContext, cdp: CDPSession): Promise<Page> {
   // Backslashes fail here with "File path cannot be resolved".
   const { id } = await cdp.send('Extensions.loadUnpacked', { path: EXT.replaceAll('\\', '/') });
+  const url = `chrome-extension://${id}/options.html`;
   const control = await context.newPage();
-  await control.goto(`chrome-extension://${id}/options.html`);
+  // A fresh install opens this same page by itself (background.ts), and Edge may put it in
+  // the tab just opened here, which interrupts our own navigation. Either way it ends up
+  // on the page, so look before trying again.
+  for (let tries = 1; ; tries++) {
+    try {
+      await control.goto(url);
+      break;
+    } catch (e) {
+      if (tries === 4 || !/interrupted by another navigation|ERR_ABORTED/.test(String(e))) throw e;
+      await control.waitForTimeout(500);
+      if (control.url() === url) break;
+    }
+  }
+  await control.waitForLoadState('domcontentloaded');
   const name = await control.evaluate(() => chrome.runtime.getManifest().name);
   if (name !== 'Sifter') throw new Error(`${EXT} loaded as "${name}", not Sifter`);
   return control;
@@ -190,15 +204,25 @@ async function sweep(page: Page): Promise<void> {
     .evaluate((source) => {
       const re = new RegExp(source);
       const COVER = '[class*="sifter-"]';
-      type Lab = { seen: WeakSet<Element>; pending: Element[]; total: number; covered: number; onScreenUncovered: number; laterCovered: number; unmounted: number };
+      type Lab = { seen: WeakSet<Element>; pending: Element[]; missed: string[]; total: number; covered: number; onScreenUncovered: number; laterCovered: number; unmounted: number };
       const w = window as unknown as { __canary?: Lab };
-      const lab = (w.__canary ??= { seen: new WeakSet(), pending: [], total: 0, covered: 0, onScreenUncovered: 0, laterCovered: 0, unmounted: 0 });
+      const lab = (w.__canary ??= { seen: new WeakSet(), pending: [], missed: [], total: 0, covered: 0, onScreenUncovered: 0, laterCovered: 0, unmounted: 0 });
       lab.pending = lab.pending.filter((e) => {
         if (!e.isConnected) return (lab.unmounted++, false);
         if (e.closest(COVER)) return (lab.laterCovered++, false);
         const r = e.getBoundingClientRect();
         if (r.bottom > 0 && r.top < innerHeight && e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) {
-          return (lab.onScreenUncovered++, false);
+          lab.onScreenUncovered++;
+          // Keep the post around a miss as it is now: a feed may unmount it before the run
+          // ends. In page memory only, until it is masked.
+          if (lab.missed.length < 3) {
+            let post: Element = e;
+            while (post.parentElement && post.parentElement !== document.body && post.parentElement.innerHTML.length < 80_000) post = post.parentElement;
+            e.setAttribute('data-canary-missed', '');
+            lab.missed.push(post.outerHTML);
+            e.removeAttribute('data-canary-missed');
+          }
+          return false;
         }
         return true;
       });
@@ -214,6 +238,38 @@ async function sweep(page: Page): Promise<void> {
       }
     }, LABEL.source)
     .catch(() => {});
+  await page.evaluate(checkHides, HIDE_CHECK).catch(() => {});
+}
+
+/** Undefined when the check could not run, which is not the same as nothing found. */
+const hidesOf = (page: Page): Promise<Hides | undefined> => page.evaluate(checkHides, HIDE_CHECK).catch(() => undefined);
+
+/** Saves the masked skeleton of a failed page. Never costs the run its verdict. */
+async function keepEvidence(page: Page, row: Row, version: string): Promise<Row> {
+  if (row.verdict !== 'FAIL') return row;
+  try {
+    const raw = await page.evaluate(() => {
+      const roots: ShadowRoot[] = [];
+      for (const e of document.querySelectorAll('*')) if (e.shadowRoot) roots.push(e.shadowRoot);
+      const el = document.documentElement as unknown as { getHTML(o: { shadowRoots: ShadowRoot[] }): string };
+      const missed = (window as unknown as { __canary?: { missed: string[] } }).__canary?.missed ?? [];
+      return { lang: document.documentElement.lang, html: el.getHTML({ shadowRoots: roots }), missed };
+    });
+    const { hostname: host, pathname: path } = new URL(page.url());
+    const at = new Date().toISOString();
+    const missed = raw.missed.map((m) => `<section data-canary-missed>${m}</section>`).join('');
+    const html = raw.html.replace(/<\/body>/i, () => `${missed}</body>`);
+    const text = skeletonize(`<html lang="${raw.lang.replace(/[^\w-]/g, '')}">${html}</html>`, { site: row.site, host, path, version, at, why: row.why });
+    const slug = row.site.replace(/[^a-z]+/gi, '-').replace(/-+$/, '');
+    mkdirSync(EVIDENCE, { recursive: true });
+    const file = `${EVIDENCE}/${slug}.${at.replace(/[:.]/g, '-').slice(0, 19)}.html`;
+    writeFileSync(file, text);
+    const mine = readdirSync(EVIDENCE).filter((n) => n.startsWith(`${slug}.`)).sort();
+    for (const old of mine.slice(0, -KEEP_SKELETONS)) rmSync(join(EVIDENCE, old));
+    return { ...row, skeleton: file };
+  } catch (e) {
+    return { ...row, skeletonError: String((e as Error).message).split('\n')[0]!.slice(0, 160) };
+  }
 }
 
 async function labels(page: Page): Promise<Labels> {
@@ -244,6 +300,8 @@ async function scroll(page: Page, seconds: number): Promise<void> {
 /** Load, and recover once from a tab that loaded before the content script was ready. */
 async function load(page: Page, control: Page, url: string): Promise<PageState | null> {
   await page.goto(url, { waitUntil: 'domcontentloaded' }).catch(() => {});
+  // The options page a fresh install opens can cover this tab, and a covered feed runs at 1 fps.
+  await page.bringToFront().catch(() => {});
   await page.waitForTimeout(6000);
   let state = await pageState(control, page);
   if (!state && !(await blocked(page))) {
@@ -254,25 +312,7 @@ async function load(page: Page, control: Page, url: string): Promise<PageState |
   return state;
 }
 
-function judge(site: string, experimental: boolean, path: string, state: PageState | null, lab: Labels, isFeed: boolean): Row {
-  const base = { site, path, units: state?.units, sponsored: state?.counts.sponsored ?? 0, hiddenNow: state?.hiddenNow, labels: lab };
-  if (!state) return { ...base, verdict: 'FAIL', why: 'the content script did not answer: is the site still in the manifest matches?' };
-  if (!state.enabled) return { ...base, verdict: 'WARN', why: 'Sifter is switched off for this site in the dev profile' };
-  if (isFeed && (state.units === 0 || state.noUnitsMatched)) {
-    return { ...base, verdict: 'FAIL', why: 'no posts matched: the site has likely changed its markup (adapter unitSelector)' };
-  }
-  if (lab.onScreenUncovered > 0) {
-    const why = `${lab.onScreenUncovered} sponsored label(s) reached the screen uncovered`;
-    return experimental ? { ...base, verdict: 'WARN', why: `${why} (experimental site)` } : { ...base, verdict: 'FAIL', why };
-  }
-  if ((state.counts.sponsored ?? 0) === 0 && lab.total === 0) return { ...base, verdict: 'INFO', why: 'no ad was served this run' };
-  // Positive control: Sifter hid ads, so their labels were on the page. Seeing none means
-  // the miss check above did not run, and a pass here would be vacuous.
-  if (lab.total === 0) return { ...base, verdict: 'WARN', why: 'Sifter hid ads but the label check saw none, so misses went unchecked' };
-  return { ...base, verdict: 'PASS', why: `${state.counts.sponsored ?? 0} sponsored hidden, none missed on screen` };
-}
-
-async function runFeed(context: BrowserContext, control: Page, site: string): Promise<Row> {
+async function runFeed(context: BrowserContext, control: Page, site: string, version: string): Promise<Row> {
   const { url, experimental = false } = FEEDS[site]!;
   const page = await context.newPage();
   try {
@@ -282,13 +322,14 @@ async function runFeed(context: BrowserContext, control: Page, site: string): Pr
     await scroll(page, SECONDS);
     await page.waitForTimeout(1500);
     const lab = await labels(page);
-    return judge(site, experimental, new URL(page.url()).pathname, await pageState(control, page), lab, true);
+    const row = judge(site, experimental, new URL(page.url()).pathname, await pageState(control, page), lab, true, await hidesOf(page));
+    return await keepEvidence(page, row, version);
   } finally {
     await page.close().catch(() => {});
   }
 }
 
-async function runGoogle(context: BrowserContext, control: Page): Promise<Row[]> {
+async function runGoogle(context: BrowserContext, control: Page, version: string): Promise<Row[]> {
   const rows: Row[] = [];
   const page = await context.newPage();
   try {
@@ -302,7 +343,8 @@ async function runGoogle(context: BrowserContext, control: Page): Promise<Row[]>
       }
       await scroll(page, 3);
       const lab = await labels(page);
-      rows.push(judge(site, false, new URL(page.url()).pathname, (await pageState(control, page)) ?? state, lab, false));
+      const row = judge(site, false, new URL(page.url()).pathname, (await pageState(control, page)) ?? state, lab, false, await hidesOf(page));
+      rows.push(await keepEvidence(page, row, version));
       await page.waitForTimeout(3000);
     }
   } finally {
@@ -324,11 +366,13 @@ async function main() {
     console.log(`canary: Sifter ${version} from ${EXT}`);
     await useDefaults(control);
     for (const site of SITES) {
-      const got = site === 'google' ? await runGoogle(context, control) : [await runFeed(context, control, site)];
-      for (const r of got) {
+      const got = site === 'google' ? await runGoogle(context, control, version) : [await runFeed(context, control, site, version)];
+      for (const r of markFlaky(got, RETRY_OF)) {
         rows.push(r);
         const nums = r.units === undefined ? '' : `  units ${r.units}, hidden ${r.sponsored}, labels ${r.labels?.total ?? 0}`;
-        console.log(`${r.verdict.padEnd(4)}  ${r.site.padEnd(24)} ${r.why}${nums}`);
+        console.log(`${r.verdict.padEnd(4)}  ${r.site.padEnd(24)} ${r.why}${nums}${r.flaky ? '  (failed before this retry)' : ''}`);
+        if (r.skeleton) console.log(`      evidence: ${r.skeleton}`);
+        if (r.skeletonError) console.log(`      evidence not saved: ${r.skeletonError}`);
       }
     }
   } finally {
@@ -350,7 +394,7 @@ async function main() {
   mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const file = join(dir, `canary-${stamp}.json`);
-  writeFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), version, ext: EXT, fails, warns, rows }, null, 2)}\n`);
+  writeFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), version, ext: EXT, ...(RETRY_OF ? { retryOf: RETRY_OF } : {}), fails, warns, rows }, null, 2)}\n`);
   console.log(`canary: ${fails} fail, ${warns} warn, ${rows.length - fails - warns} ok. Wrote ${file}`);
   process.exit(fails ? 1 : 0);
 }

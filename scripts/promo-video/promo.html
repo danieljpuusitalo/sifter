@@ -1,0 +1,393 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sifter promo</title>
+<style>
+:root {
+  --g: #1f6f5c; --gd: #154a3e; --a: #f2b544;
+  --paper: #f4f2ed; --ink: #1c2925; --muted: #66756f; --line: #dedad1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--g); }
+body { font-family: Inter, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  background: radial-gradient(1400px 900px at var(--bx, 22%) var(--by, 8%), #2b8a73 0%, #1f6f5c 42%, #165646 100%); }
+.abs { position: absolute; }
+.glow { position: absolute; width: 900px; height: 900px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,181,68,0.16), rgba(242,181,68,0) 65%); pointer-events: none; }
+.display { font-family: 'Inter Display', Inter, sans-serif; }
+
+/* Brand lockup (intro and end card) */
+.lockup { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lockup .row { display: flex; align-items: center; gap: 44px; }
+.lockup svg { width: 210px; height: 210px; filter: drop-shadow(0 24px 40px rgba(0,0,0,0.25)); overflow: visible; }
+.lockup .word { font-family: 'Inter Display', Inter, sans-serif; font-weight: 700; font-size: 168px; letter-spacing: -4px; line-height: 1; }
+.lockup .tag { margin-top: 48px; font-size: 42px; font-weight: 400; color: rgba(255,255,255,0.86); letter-spacing: -0.3px; }
+.pill { margin-top: 56px; display: inline-flex; align-items: center; gap: 16px; padding: 20px 34px 20px 26px;
+  background: #fff; color: var(--g); border-radius: 999px; font-size: 30px; font-weight: 600;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.22); }
+.pill .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--a); }
+
+/* Left copy column */
+.beat { position: absolute; left: 140px; top: 350px; width: 620px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; letter-spacing: 2.4px;
+  text-transform: uppercase; color: var(--a); }
+.eyebrow::before { content: ''; width: 30px; height: 3px; background: var(--a); border-radius: 2px; }
+.beat h2 { margin-top: 26px; font-family: 'Inter Display', Inter, sans-serif; font-weight: 700; font-size: 68px;
+  line-height: 1.06; letter-spacing: -1.6px; }
+.beat p { margin-top: 30px; font-size: 29px; line-height: 1.45; color: rgba(255,255,255,0.8); }
+
+/* Browser window */
+#win { position: absolute; left: 860px; top: 110px; width: 940px; height: 860px; border-radius: 20px; background: #fff;
+  box-shadow: 0 50px 100px rgba(0,0,0,0.30), 0 10px 30px rgba(0,0,0,0.15); overflow: hidden; }
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: #f1f0ec; border-bottom: 1px solid #e3e0d8;
+  display: flex; align-items: center; padding: 0 20px; gap: 18px; z-index: 5; }
+.dots { display: flex; gap: 9px; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; background: #d4d0c6; display: block; }
+.url { flex: 1; height: 38px; background: #fff; border: 1px solid #e3e0d8; border-radius: 999px; display: flex; align-items: center;
+  padding: 0 18px; gap: 10px; font-size: 17px; color: #4b5753; }
+.url svg { width: 14px; height: 14px; }
+.tb { position: relative; width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+.tb svg { width: 26px; height: 26px; }
+.badge { position: absolute; right: -6px; top: -5px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--a);
+  color: var(--ink); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #f1f0ec; }
+.viewport { position: absolute; left: 0; right: 0; top: 64px; bottom: 0; background: #ebe9e3; overflow: hidden; }
+#feed { position: absolute; left: 140px; width: 660px; top: 28px; display: flex; flex-direction: column; gap: 16px; }
+
+.card { position: relative; background: #fff; border-radius: 14px; overflow: hidden; color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06); flex: none; }
+.card .inner { padding: 24px 26px 26px; }
+.head { display: flex; align-items: center; gap: 14px; }
+.av { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600;
+  font-size: 19px; color: #fff; flex: none; }
+.av.sq { border-radius: 12px; }
+.who b { display: block; font-size: 19px; font-weight: 600; }
+.who span { display: block; font-size: 16px; color: var(--muted); margin-top: 2px; }
+.lab { position: relative; display: inline-block; }
+.card p.body { margin-top: 16px; font-size: 18px; line-height: 1.5; }
+.creative { margin-top: 18px; height: 210px; border-radius: 12px; padding: 26px 28px; display: flex; flex-direction: column;
+  justify-content: space-between; color: #fff; }
+.creative b { font-family: 'Inter Display', Inter, sans-serif; font-size: 34px; line-height: 1.1; letter-spacing: -0.6px; max-width: 420px; }
+.creative i { font-style: normal; align-self: flex-start; background: rgba(255,255,255,0.95); color: #1d2b4f; font-weight: 600;
+  font-size: 16px; padding: 10px 18px; border-radius: 999px; }
+.ring { position: absolute; inset: 0; border-radius: 14px; box-shadow: inset 0 0 0 3px var(--a); pointer-events: none; opacity: 0; }
+.scan { position: absolute; left: -8px; top: -4px; right: -8px; bottom: -4px; border-radius: 8px; background: rgba(242,181,68,0.32);
+  box-shadow: 0 0 0 2px var(--a); transform-origin: left center; opacity: 0; }
+.ph { position: absolute; left: 14px; right: 14px; top: 14px; height: 52px; border: 1.5px solid #9aa19d; border-radius: 10px;
+  display: flex; align-items: center; padding: 0 18px; gap: 18px; font-size: 16px; color: #5c6763; opacity: 0; }
+.ph .t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph u { text-underline-offset: 3px; color: #46514d; }
+
+/* Popup */
+#pop { position: absolute; right: 18px; top: 74px; width: 400px; background: #fff; border-radius: 14px; color: var(--ink);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.22), 0 0 0 1px rgba(0,0,0,0.06); padding: 20px 22px 18px; z-index: 6;
+  transform-origin: 92% 0; opacity: 0; font-size: 17px; }
+#pop .ph1 { display: flex; align-items: center; justify-content: space-between; }
+#pop .ph1 b { display: flex; align-items: center; gap: 8px; font-size: 19px; }
+#pop .ph1 b svg { width: 22px; height: 22px; }
+#pop .ph1 u { color: var(--muted); font-size: 15px; text-underline-offset: 3px; }
+#pop .site { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; display: flex; align-items: center; gap: 12px; }
+#pop .cnt { margin-top: 18px; }
+#pop .cnt strong { font-size: 30px; margin-right: 6px; font-variant-numeric: tabular-nums; }
+#pop .cnt div { color: var(--muted); font-size: 15px; margin-top: 2px; }
+#pop h4 { margin-top: 18px; font-size: 14px; color: var(--muted); font-weight: 600; }
+#pop .rows { margin-top: 10px; display: grid; gap: 11px; }
+#pop .r { display: flex; align-items: center; gap: 12px; }
+.cb { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid #9aa19d; position: relative; flex: none; background: #fff; }
+.cb.on { background: var(--g); border-color: var(--g); }
+.cb svg { position: absolute; inset: 2px; width: 13px; height: 13px; opacity: 0; }
+.cb.on svg { opacity: 1; }
+#pop .btns { margin-top: 18px; display: flex; gap: 10px; }
+#pop .btns span { border: 1px solid #c9c5bb; border-radius: 8px; padding: 9px 13px; font-size: 15px; }
+#pop .foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+#cursor { position: absolute; left: 0; top: 0; width: 34px; height: 34px; z-index: 20; opacity: 0; transform-origin: 6px 4px; }
+#click { position: absolute; width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--a); opacity: 0; z-index: 19; }
+
+/* Coverage */
+#cov, #priv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#cov h2, #priv h2 { font-family: 'Inter Display', Inter, sans-serif; font-weight: 700; font-size: 84px; letter-spacing: -2px; }
+.chips { margin-top: 70px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; width: 1400px; }
+.chip { padding: 22px 38px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1.5px solid rgba(255,255,255,0.28);
+  font-size: 36px; font-weight: 500; }
+.chip.more { border-color: var(--a); color: var(--a); background: rgba(242,181,68,0.08); }
+#cov .note { margin-top: 56px; font-size: 28px; color: rgba(255,255,255,0.72); }
+.prow { display: flex; align-items: center; gap: 28px; font-size: 44px; font-weight: 500; letter-spacing: -0.4px; }
+.plist { margin-top: 70px; display: grid; gap: 34px; }
+.tick { width: 60px; height: 60px; border-radius: 50%; background: var(--a); display: flex; align-items: center; justify-content: center; flex: none; }
+.tick svg { width: 30px; height: 30px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow" id="glow"></div>
+
+  <!-- 1. Intro -->
+  <div class="lockup" id="intro">
+    <div class="row">
+      <svg viewBox="0 0 128 128" id="iIcon"><rect x="4" y="4" width="120" height="120" rx="28" fill="#fff" fill-opacity="0.12"/><rect x="4" y="4" width="120" height="120" rx="28" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="3"/><path d="M26 32 H102 L74 66 V96 L54 106 V66 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle id="iDot" cx="92" cy="92" r="14" fill="#f2b544" stroke="#1f6f5c" stroke-width="5"/></svg>
+      <div class="word" id="iWord">Sifter</div>
+    </div>
+    <div class="tag" id="iTag">Hides the sponsored posts your ad blocker misses.</div>
+  </div>
+
+  <!-- 2-4. Copy beats -->
+  <div class="beat" id="b1">
+    <div class="eyebrow">Why they get through</div>
+    <h2>Ad blockers stop ads from ad networks.</h2>
+    <p>Sponsored posts are served by the site itself, in the same feed as everything else. There is nothing to block.</p>
+  </div>
+  <div class="beat" id="b2">
+    <div class="eyebrow">How Sifter works</div>
+    <h2>It reads the label and collapses the post.</h2>
+    <p>Sponsored, Promoted, Ad: the label the site has to show. One line stays, so you can still open it.</p>
+  </div>
+  <div class="beat" id="b3">
+    <div class="eyebrow">You're in control</div>
+    <h2>Choose what to block, site by site.</h2>
+    <p>Suggested posts, muted words, your own rules. Pause for an hour, or turn a site off.</p>
+  </div>
+
+  <!-- Browser -->
+  <div id="win">
+    <div class="bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="url"><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="2" fill="#7b8682"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="#7b8682" stroke-width="1.8"/></svg>linkedin.com/feed</div>
+      <div class="tb" id="tb">
+        <svg viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="28" fill="#1f6f5c"/><path d="M26 32 H102 L74 66 V96 L54 106 V66 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="92" cy="92" r="14" fill="#f2b544" stroke="#1f6f5c" stroke-width="5"/></svg>
+        <div class="badge" id="badge">1</div>
+      </div>
+    </div>
+    <div class="viewport">
+      <div id="feed">
+        <div class="card"><div class="inner">
+          <div class="head"><div class="av" style="background:#c7795b">AV</div><div class="who"><b>Aino Virtanen</b><span>Product designer · 3h</span></div></div>
+          <p class="body">Shipped the new onboarding flow today. Big thanks to the team for three weeks of careful testing and even more careful copywriting.</p>
+        </div></div>
+
+        <div class="card ad" id="ad1"><div class="inner">
+          <div class="head"><div class="av sq" style="background:#2f5bd3">N</div><div class="who"><b>Northwind Cloud</b><span><span class="lab">Promoted<span class="scan"></span></span></span></div></div>
+          <p class="body">Cut your infrastructure bill in half with Northwind autoscaling. Start a free trial today.</p>
+          <div class="creative" style="background:linear-gradient(135deg,#2f5bd3,#6a8cff 60%,#9fd0ff)"><b>Half the cloud bill. Same uptime.</b><i>Start free trial</i></div>
+        </div>
+        <div class="ph"><span class="t">Hidden sponsored post · Northwind Cloud · Promoted</span><u>Show</u><u>Not an ad</u></div>
+        <div class="ring"></div></div>
+
+        <div class="card"><div class="inner">
+          <div class="head"><div class="av" style="background:#4f7f6f">JB</div><div class="who"><b>Jonas Berg</b><span>Engineering manager · 1d</span></div></div>
+          <p class="body">Some news: I have been promoted to engineering manager. Ad astra, and thanks to everyone who helped along the way.</p>
+        </div></div>
+
+        <div class="card ad" id="ad2"><div class="inner">
+          <div class="head"><div class="av sq" style="background:#7a3fb8">H</div><div class="who"><b>Harbor Analytics</b><span><span class="lab">Promoted<span class="scan"></span></span></span></div></div>
+          <p class="body">Your dashboards, rebuilt in an afternoon. See why finance teams switch to Harbor.</p>
+          <div class="creative" style="background:linear-gradient(135deg,#7a3fb8,#c05fa0 55%,#f3a26b)"><b>Dashboards your CFO will actually open.</b><i>Book a demo</i></div>
+        </div>
+        <div class="ph"><span class="t">Hidden sponsored post · Harbor Analytics · Promoted</span><u>Show</u><u>Not an ad</u></div>
+        <div class="ring"></div></div>
+
+        <div class="card"><div class="inner">
+          <div class="head"><div class="av" style="background:#b8913a">SL</div><div class="who"><b>Sara Lindqvist</b><span>Technical writer · 2d</span></div></div>
+          <p class="body">Reading list for the weekend: three essays on writing clearly about technical work. Links in the comments.</p>
+        </div></div>
+
+        <div class="card"><div class="inner">
+          <div class="head"><div class="av" style="background:#5b6fa8">MK</div><div class="who"><b>Mikael Koski</b><span>Data engineer · 2d</span></div></div>
+          <p class="body">Our team is hiring two data engineers in Helsinki. Hybrid, kind people, real problems. Message me if curious.</p>
+        </div></div>
+
+        <div class="card"><div class="inner">
+          <div class="head"><div class="av" style="background:#a0566b">EN</div><div class="who"><b>Emma Nieminen</b><span>Researcher · 3d</span></div></div>
+          <p class="body">Our paper on urban heat islands is out. Two years of sensor data from 40 neighbourhoods, all open for anyone to reuse.</p>
+        </div></div>
+
+        <div class="card"><div class="inner">
+          <div class="head"><div class="av" style="background:#3f7c8f">TH</div><div class="who"><b>Tomas Holm</b><span>Founder · 3d</span></div></div>
+          <p class="body">One year in. Twelve customers, four people, zero regrets. Thank you to everyone who took the first meeting.</p>
+        </div></div>
+      </div>
+    </div>
+
+    <div id="pop">
+      <div class="ph1"><b><svg viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="28" fill="#1f6f5c"/><path d="M26 32 H102 L74 66 V96 L54 106 V66 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="92" cy="92" r="14" fill="#f2b544" stroke="#1f6f5c" stroke-width="5"/></svg>Sifter</b><u>Settings</u></div>
+      <div class="site"><div class="cb on"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span><b>linkedin.com</b> <span style="color:var(--muted)">· on</span></span></div>
+      <div class="cnt"><strong>2</strong>hidden on this page<div>2 sponsored posts</div></div>
+      <h4>Block on this site</h4>
+      <div class="rows">
+        <div class="r"><div class="cb on"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Sponsored posts and ads</div>
+        <div class="r"><div class="cb" id="cbSug"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Suggested posts</div>
+        <div class="r"><div class="cb on"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>My filters</div>
+      </div>
+      <div class="btns"><span>Pause for 1 hour</span><span>Show hidden (2)</span></div>
+      <div class="foot">Labels only, no AI. Nothing leaves your browser.</div>
+    </div>
+  </div>
+
+  <!-- 5. Coverage -->
+  <div id="cov">
+    <h2 id="covH">Works where the sponsored posts are.</h2>
+    <div class="chips">
+      <div class="chip">LinkedIn</div><div class="chip">Reddit</div><div class="chip">Google Search</div>
+      <div class="chip">X</div><div class="chip">Instagram</div><div class="chip more">+ any site you turn on</div>
+    </div>
+  </div>
+
+  <!-- 6. Privacy -->
+  <div id="priv">
+    <h2 id="privH">Private by design.</h2>
+    <div class="plist">
+      <div class="prow"><div class="tick"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#1c2925" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Runs entirely in your browser</div>
+      <div class="prow"><div class="tick"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#1c2925" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>No account, no server, no analytics</div>
+      <div class="prow"><div class="tick"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="#1c2925" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>Makes no network requests of its own</div>
+    </div>
+  </div>
+
+  <!-- 7. End card -->
+  <div class="lockup" id="end">
+    <div class="row">
+      <svg viewBox="0 0 128 128" id="eIcon"><rect x="4" y="4" width="120" height="120" rx="28" fill="#fff" fill-opacity="0.12"/><rect x="4" y="4" width="120" height="120" rx="28" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="3"/><path d="M26 32 H102 L74 66 V96 L54 106 V66 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle id="eDot" cx="92" cy="92" r="14" fill="#f2b544" stroke="#1f6f5c" stroke-width="5"/></svg>
+      <div class="word" id="eWord">Sifter</div>
+    </div>
+    <div class="tag" id="eTag">Hides the sponsored posts your ad blocker misses.</div>
+    <div class="pill" id="ePill"><span class="dot"></span>Available in the Chrome Web Store</div>
+  </div>
+
+  <div id="click"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.5 15 L11.5 21.5 L14.2 20.3 L11.3 14 L17.5 14 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const pr = (t, s, e) => cl((t - s) / (e - s));
+const lerp = (a, b, x) => a + (b - a) * x;
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eb = x => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const bounce = x => { const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75;
+  if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+const set = (el, o, tf) => { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+
+// Enter over [a,b], leave over [c,d]
+const env = (t, a, b, c, d) => Math.min(eo(pr(t, a, b)), 1 - eio(pr(t, c, d)));
+
+let full = {};
+const COLLAPSED = 80;
+window.TOTAL = 28;
+
+window.init = () => {
+  for (const id of ['ad1', 'ad2']) full[id] = $('#' + id).offsetHeight;
+};
+
+function lockup(t, pre, t0, out) {
+  // pre: 'i' or 'e'; t0: start time; out: [c,d] or null
+  const icon = $('#' + pre + 'Icon'), dot = $('#' + pre + 'Dot'), word = $('#' + pre + 'Word'), tag = $('#' + pre + 'Tag');
+  const o = out ? 1 - eio(pr(t, out[0], out[1])) : 1;
+  const up = out ? eio(pr(t, out[0], out[1])) * -50 : 0;
+  const s = lerp(0.55, 1, eb(pr(t, t0, t0 + 0.8)));
+  set(icon, Math.min(eo(pr(t, t0, t0 + 0.4)), o), `translateY(${up}px) scale(${s}) rotate(${(1 - eo(pr(t, t0, t0 + 0.9))) * -10}deg)`);
+  const dp = pr(t, t0 + 0.55, t0 + 1.2);
+  dot.style.transform = `translateY(${(1 - bounce(dp)) * -95}px)`;
+  dot.style.opacity = dp > 0 ? 1 : 0;
+  set(word, Math.min(eo(pr(t, t0 + 0.75, t0 + 1.35)), o), `translate(${(1 - eo(pr(t, t0 + 0.75, t0 + 1.45))) * -40}px, ${up}px)`);
+  set(tag, Math.min(eo(pr(t, t0 + 1.3, t0 + 1.9)), o), `translateY(${(1 - eo(pr(t, t0 + 1.3, t0 + 2.0))) * 24 + up}px)`);
+  return o;
+}
+
+window.render = (t) => {
+  // Background drift
+  $('#stage').style.setProperty('--bx', (22 + 10 * Math.sin(t / 5)) + '%');
+  $('#stage').style.setProperty('--by', (8 + 8 * Math.cos(t / 6)) + '%');
+  $('#glow').style.transform = `translate(${1150 + 220 * Math.sin(t / 4)}px, ${380 + 140 * Math.cos(t / 3.3)}px)`;
+
+  // 1. Intro 0 - 3.6
+  set($('#intro'), t < 3.7 ? 1 : 0);
+  lockup(t, 'i', 0.15, [3.0, 3.6]);
+
+  // Copy beats
+  const beat = (id, a, c) => {
+    const o = env(t, a, a + 0.6, c, c + 0.45);
+    const y = (1 - eo(pr(t, a, a + 0.7))) * 34 - eio(pr(t, c, c + 0.45)) * 24;
+    set($(id), o, `translateY(${y}px)`);
+  };
+  beat('#b1', 3.9, 6.55);
+  beat('#b2', 7.0, 11.75);
+  beat('#b3', 12.2, 16.1);
+
+  // Browser window 3.6 - 16.9
+  const wIn = eo(pr(t, 3.6, 4.6)), wOut = eio(pr(t, 16.1, 16.8));
+  set($('#win'), Math.min(wIn, 1 - wOut), `translate(${wOut * 160}px, ${(1 - wIn) * 140}px) scale(${lerp(0.96, 1, wIn)})`);
+
+  // Feed: problem highlight, scans, collapses, scroll
+  const c1 = eio(pr(t, 8.25, 9.05)), c2 = eio(pr(t, 10.75, 11.55));
+  [['ad1', c1, 7.35], ['ad2', c2, 9.85]].forEach(([id, c, scanAt]) => {
+    const card = $('#' + id);
+    card.style.height = lerp(full[id], COLLAPSED, c) + 'px';
+    card.querySelector('.inner').style.opacity = 1 - cl(c / 0.45);
+    card.querySelector('.ph').style.opacity = cl((c - 0.55) / 0.45);
+    const ring = env(t, 5.1, 5.6, 99, 100) * (1 - cl(c / 0.3));
+    const pulse = t > 5.1 && t < 7.2 ? 0.75 + 0.25 * Math.sin((t - 5.1) * 6) : 1;
+    card.querySelector('.ring').style.opacity = ring * pulse;
+    const sc = card.querySelector('.scan');
+    const sp = eo(pr(t, scanAt, scanAt + 0.55));
+    sc.style.opacity = sp > 0 ? 1 - cl(c / 0.35) : 0;
+    sc.style.transform = `scaleX(${sp})`;
+  });
+  const scroll = eio(pr(t, 9.2, 10.1)) * 330;
+  $('#feed').style.transform = `translateY(${-scroll}px)`;
+
+  // Toolbar badge
+  const n = (c1 > 0.6 ? 1 : 0) + (c2 > 0.6 ? 1 : 0);
+  const badge = $('#badge');
+  badge.textContent = n;
+  const popAt = n === 2 ? 11.25 : 8.75;
+  set(badge, n > 0 ? 1 : 0, `scale(${n > 0 ? eb(pr(t, popAt, popAt + 0.35)) : 0})`);
+
+  // Popup
+  const po = eo(pr(t, 12.5, 12.95));
+  set($('#pop'), po, `scale(${lerp(0.9, 1, eb(pr(t, 12.5, 13.0)))}) translateY(${(1 - po) * -10}px)`);
+  $('#cbSug').classList.toggle('on', t >= 14.35);
+
+  // Cursor
+  const cur = $('#cursor'), clk = $('#click');
+  const cIn = pr(t, 13.2, 13.5), cOut = pr(t, 15.3, 15.7);
+  const target = $('#cbSug').getBoundingClientRect();
+  const tx = target.left + 8, ty = target.top + 8;
+  const mv = eio(pr(t, 13.2, 14.15));
+  const sx = 1500, sy = 1010;
+  const x = lerp(sx, tx, mv) + cOut * 60, y = lerp(sy, ty, mv) + cOut * 80;
+  const press = t > 14.25 && t < 14.45 ? 0.82 : 1;
+  set(cur, Math.min(eo(cIn), 1 - cOut) * (t < 16.1 ? 1 : 0), `translate(${x}px, ${y}px) scale(${press})`);
+  const cp = pr(t, 14.3, 14.9);
+  set(clk, cp > 0 && cp < 1 ? (1 - cp) : 0, `translate(${tx - 30}px, ${ty - 30}px) scale(${lerp(0.3, 1.4, eo(cp))})`);
+
+  // 5. Coverage 16.9 - 20.4
+  const covO = env(t, 16.9, 17.4, 19.9, 20.35);
+  set($('#cov'), t > 16.85 && t < 20.4 ? 1 : 0);
+  set($('#covH'), covO, `translateY(${(1 - eo(pr(t, 16.9, 17.6))) * 40 - eio(pr(t, 19.9, 20.35)) * 30}px)`);
+  document.querySelectorAll('#cov .chip').forEach((ch, i) => {
+    const a = 17.35 + i * 0.13;
+    const o = env(t, a, a + 0.35, 19.85 + i * 0.03, 20.3);
+    set(ch, o, `translateY(${(1 - eb(pr(t, a, a + 0.55))) * 50 - eio(pr(t, 19.9, 20.35)) * 30}px)`);
+  });
+
+  // 6. Privacy 20.4 - 23.9
+  set($('#priv'), t > 20.35 && t < 23.95 ? 1 : 0);
+  set($('#privH'), env(t, 20.45, 21.0, 23.4, 23.85), `translateY(${(1 - eo(pr(t, 20.45, 21.1))) * 40 - eio(pr(t, 23.4, 23.85)) * 30}px)`);
+  document.querySelectorAll('#priv .prow').forEach((r, i) => {
+    const a = 20.95 + i * 0.38;
+    set(r, env(t, a, a + 0.45, 23.35 + i * 0.04, 23.85), `translateX(${(1 - eo(pr(t, a, a + 0.6))) * -60}px)`);
+    r.querySelector('.tick').style.transform = `scale(${eb(pr(t, a + 0.1, a + 0.55))})`;
+  });
+
+  // 7. End card 23.9 - 28
+  set($('#end'), t > 23.85 ? 1 : 0);
+  lockup(t, 'e', 23.95, null);
+  const pp = pr(t, 25.6, 26.15);
+  set($('#ePill'), eo(pp), `translateY(${(1 - eb(pp)) * 30}px)`);
+};
+</script>
+</body>
+</html>
